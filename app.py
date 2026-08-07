@@ -19,49 +19,55 @@ st.markdown("""
     <style>
     /* Center main container and limit max width */
     .main .block-container {
-        max-width: 680px;
+        max-width: 720px;
         padding-top: 2rem;
         padding-bottom: 3rem;
         margin: 0 auto;
-        text-align: center;
     }
     
     /* Center headers and subtext */
     h1, h2, h3, p {
-        text-align: center;
+        text-align: center !important;
     }
 
-    /* Style select boxes to align center */
-    div[data-baseweb="select"] {
-        text-align: center;
+    /* Center text labels for select sliders */
+    .stSlider label {
+        width: 100% !important;
+        text-align: center !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        color: #1e293b !important;
+        margin-bottom: 0.2rem !important;
     }
 
     /* Primary button custom styling */
     div.stButton > button:first-child {
-        background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
         color: white;
         font-size: 18px;
         font-weight: bold;
-        border-radius: 12px;
+        border-radius: 50px;
         border: none;
-        padding: 0.6rem 2rem;
-        box-shadow: 0px 4px 10px rgba(0,0,0,0.15);
+        padding: 0.75rem 2.5rem;
+        box-shadow: 0px 4px 15px rgba(2, 132, 199, 0.3);
         transition: all 0.3s ease;
-        margin: 0 auto;
+        margin: 1.5rem auto 0 auto;
         display: block;
+        width: 100%;
     }
     
     div.stButton > button:first-child:hover {
         transform: translateY(-2px);
-        box-shadow: 0px 6px 15px rgba(0,0,0,0.25);
+        box-shadow: 0px 6px 20px rgba(2, 132, 199, 0.4);
     }
 
     /* Card container for results */
     .result-card {
-        padding: 1.5rem;
-        border-radius: 12px;
+        padding: 1.8rem;
+        border-radius: 16px;
         margin-top: 1.5rem;
         text-align: center;
+        box-shadow: 0px 4px 12px rgba(0,0,0,0.05);
     }
     </style>
 """, unsafe_allow_html=True)
@@ -85,15 +91,15 @@ except Exception as e:
 # Header Section
 # ---------------------------------------------------------
 st.markdown("<h1>🩺 Diabetes Risk Predictor</h1>", unsafe_allow_html=True)
-st.markdown("<p style='color: #666; font-size: 16px;'>Select the patient's health parameters from the options below for an instant prediction.</p>", unsafe_allow_html=True)
+st.markdown("<p style='color: #64748b; font-size: 16px;'>Select the patient's health parameters from the options below for an instant prediction.</p>", unsafe_allow_html=True)
 st.divider()
 
 # ---------------------------------------------------------
-# Input Form with Categorical Selections
+# REWRITTEN SECTION: Interactive Patient Profile
 # ---------------------------------------------------------
-st.markdown("### 📋 Patient Profile")
+st.markdown("<h3 style='margin-bottom: 1.5rem;'>📋 Patient Profile</h3>", unsafe_allow_html=True)
 
-# Mapping dictionaries to convert categorical choices back to numerical features
+# Option maps: Categorical Label -> Model Value
 pregnancies_map = {
     "None (0)": 0,
     "1 - 2 Pregnancies": 1,
@@ -151,20 +157,20 @@ age_map = {
     "Senior (50+ yrs)": 55
 }
 
-# Centered select boxes using columns layout
-c1, c2 = st.columns(2)
+# Centered interactive sliders replacing standard selectboxes
+c1, c2 = st.columns(2, gap="large")
 
 with c1:
-    preg_choice = st.selectbox("Pregnancies", list(pregnancies_map.keys()))
-    glucose_choice = st.selectbox("Glucose Level", list(glucose_map.keys()), index=1)
-    bp_choice = st.selectbox("Blood Pressure", list(bp_map.keys()))
-    skin_choice = st.selectbox("Skin Thickness", list(skin_map.keys()), index=1)
+    preg_choice = st.select_slider("Pregnancies", options=list(pregnancies_map.keys()), value="None (0)")
+    glucose_choice = st.select_slider("Glucose Level", options=list(glucose_map.keys()), value="Prediabetes (100 - 125 mg/dL)")
+    bp_choice = st.select_slider("Blood Pressure", options=list(bp_map.keys()), value="Low / Normal (< 80 mmHg)")
+    skin_choice = st.select_slider("Skin Thickness", options=list(skin_map.keys()), value="Normal (15 - 29 mm)")
 
 with c2:
-    insulin_choice = st.selectbox("Insulin Level", list(insulin_map.keys()))
-    bmi_choice = st.selectbox("BMI (Weight Status)", list(bmi_map.keys()), index=1)
-    dpf_choice = st.selectbox("Diabetes Pedigree (Family History)", list(dpf_map.keys()))
-    age_choice = st.selectbox("Age Group", list(age_map.keys()))
+    insulin_choice = st.select_slider("Insulin Level", options=list(insulin_map.keys()), value="Normal (16 - 166 uIU/mL)")
+    bmi_choice = st.select_slider("BMI (Weight Status)", options=list(bmi_map.keys()), value="Normal Weight (18.5 - 24.9)")
+    dpf_choice = st.select_slider("Diabetes Pedigree (Family History)", options=list(dpf_map.keys()), value="Low Family History")
+    age_choice = st.select_slider("Age Group", options=list(age_map.keys()), value="Young Adult (20 - 29 yrs)")
 
 st.divider()
 
@@ -226,4 +232,4 @@ if st.button("🔍 Assess Diabetes Risk", type="primary", use_container_width=Tr
     if probabilities is not None:
         confidence = max(probabilities) * 100
         st.write("")
-        st.metric(label="Model Confidence Score", value=f"{confidence:.1f}%")
+        st.markdown(f"<p style='color: #64748b; font-size: 14px;'>Assessment Confidence: <strong>{confidence:.2f}%</strong></p>", unsafe_allow_html=True)
