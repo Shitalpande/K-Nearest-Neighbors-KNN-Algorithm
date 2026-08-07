@@ -30,14 +30,24 @@ st.markdown("""
         text-align: center !important;
     }
 
-    /* Center text labels for select sliders */
-    .stSlider label {
+    /* Style drop-down select boxes to align center */
+    div[data-baseweb="select"] {
+        text-align: center;
+    }
+
+    /* Style label titles to be centered above inputs */
+    .stSelectbox label, .stNumberInput label {
         width: 100% !important;
         text-align: center !important;
         font-weight: 600 !important;
         font-size: 15px !important;
         color: #1e293b !important;
         margin-bottom: 0.2rem !important;
+    }
+
+    /* Style text input fields to align text inside in center */
+    .stNumberInput input {
+        text-align: center !important;
     }
 
     /* Primary button custom styling */
@@ -91,22 +101,15 @@ except Exception as e:
 # Header Section
 # ---------------------------------------------------------
 st.markdown("<h1>🩺 Diabetes Risk Predictor</h1>", unsafe_allow_html=True)
-st.markdown("<p style='color: #64748b; font-size: 16px;'>Select the patient's health parameters from the options below for an instant prediction.</p>", unsafe_allow_html=True)
+st.markdown("<p style='color: #64748b; font-size: 16px;'>Select the patient's health parameters below for an instant prediction.</p>", unsafe_allow_html=True)
 st.divider()
 
 # ---------------------------------------------------------
-# REWRITTEN SECTION: Interactive Patient Profile
+# PATIENT PROFILE SECTION (Mixed Categorical & Direct Inputs)
 # ---------------------------------------------------------
 st.markdown("<h3 style='margin-bottom: 1.5rem;'>📋 Patient Profile</h3>", unsafe_allow_html=True)
 
-# Option maps: Categorical Label -> Model Value
-pregnancies_map = {
-    "None (0)": 0,
-    "1 - 2 Pregnancies": 1,
-    "3 - 5 Pregnancies": 4,
-    "6+ Pregnancies": 7
-}
-
+# Categorical mapping dictionaries for complex features
 glucose_map = {
     "Normal (70 - 99 mg/dL)": 85,
     "Prediabetes (100 - 125 mg/dL)": 115,
@@ -150,27 +153,26 @@ dpf_map = {
     "Very High Family History": 1.30
 }
 
-age_map = {
-    "Young Adult (20 - 29 yrs)": 25,
-    "Adult (30 - 39 yrs)": 34,
-    "Middle-Aged (40 - 49 yrs)": 44,
-    "Senior (50+ yrs)": 55
-}
-
-# Centered interactive sliders replacing standard selectboxes
+# Centered layout grid with mixed inputs
 c1, c2 = st.columns(2, gap="large")
 
 with c1:
-    preg_choice = st.select_slider("Pregnancies", options=list(pregnancies_map.keys()), value="None (0)")
-    glucose_choice = st.select_slider("Glucose Level", options=list(glucose_map.keys()), value="Prediabetes (100 - 125 mg/dL)")
-    bp_choice = st.select_slider("Blood Pressure", options=list(bp_map.keys()), value="Low / Normal (< 80 mmHg)")
-    skin_choice = st.select_slider("Skin Thickness", options=list(skin_map.keys()), value="Normal (15 - 29 mm)")
+    # Direct In-Line Numerical Input
+    pregnancies_val = st.number_input("Pregnancies (Count)", min_value=0, max_value=20, value=1, step=1)
+    
+    # Categorical Options
+    glucose_choice = st.selectbox("Glucose Level", list(glucose_map.keys()), index=1)
+    bp_choice = st.selectbox("Blood Pressure", list(bp_map.keys()), index=0)
+    skin_choice = st.selectbox("Skin Thickness", list(skin_map.keys()), index=1)
 
 with c2:
-    insulin_choice = st.select_slider("Insulin Level", options=list(insulin_map.keys()), value="Normal (16 - 166 uIU/mL)")
-    bmi_choice = st.select_slider("BMI (Weight Status)", options=list(bmi_map.keys()), value="Normal Weight (18.5 - 24.9)")
-    dpf_choice = st.select_slider("Diabetes Pedigree (Family History)", options=list(dpf_map.keys()), value="Low Family History")
-    age_choice = st.select_slider("Age Group", options=list(age_map.keys()), value="Young Adult (20 - 29 yrs)")
+    # Categorical Options
+    insulin_choice = st.selectbox("Insulin Level", list(insulin_map.keys()), index=0)
+    bmi_choice = st.selectbox("BMI (Weight Status)", list(bmi_map.keys()), index=1)
+    dpf_choice = st.selectbox("Diabetes Pedigree (Family History)", list(dpf_map.keys()), index=0)
+    
+    # Direct In-Line Numerical Input
+    age_val = st.number_input("Age (Years)", min_value=1, max_value=120, value=30, step=1)
 
 st.divider()
 
@@ -178,16 +180,16 @@ st.divider()
 # Prediction & Display Logic
 # ---------------------------------------------------------
 if st.button("🔍 Assess Diabetes Risk", type="primary", use_container_width=True):
-    # Retrieve numerical values corresponding to selected categories
+    # Map mixed inputs into standard numerical features array
     input_df = pd.DataFrame([[
-        pregnancies_map[preg_choice],
+        pregnancies_val,
         glucose_map[glucose_choice],
         bp_map[bp_choice],
         skin_map[skin_choice],
         insulin_map[insulin_choice],
         bmi_map[bmi_choice],
         dpf_map[dpf_choice],
-        age_map[age_choice]
+        age_val
     ]], columns=[
         "Pregnancies",
         "Glucose",
